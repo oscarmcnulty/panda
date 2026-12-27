@@ -122,6 +122,7 @@ bool is_car_safety_mode(uint16_t mode) {
   return (mode != SAFETY_SILENT) &&
          (mode != SAFETY_NOOUTPUT) &&
          (mode != SAFETY_ALLOUTPUT) &&
+         (mode != SAFETY_VW_EPB_RELAY) &&
          (mode != SAFETY_ELM327);
 }
 
@@ -336,8 +337,14 @@ int main(void) {
     fan_init();
   }
 
+#ifndef STM32H7
+  // inline EPB relay, runs without a USB host
+  heartbeat_disabled = true;
+  set_safety_mode(SAFETY_VW_EPB_RELAY, 0U);
+#else
   // init to SILENT and can silent
   set_safety_mode(SAFETY_SILENT, 0U);
+#endif
 
   // enable CAN TXs
   enable_can_transceivers(true);
